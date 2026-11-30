@@ -22,29 +22,29 @@
     <!-- 10 / 5 seconds back: big, but quieter than play -->
     <style name="BigButton" parent="Widget.Material3.Button.TonalButton">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">104dp</item>
+        <item name="android:layout_height">92dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="android:textSize">24sp</item>
+        <item name="android:textSize">22sp</item>
         <item name="android:textStyle">bold</item>
         <item name="cornerRadius">28dp</item>
         <item name="iconGravity">top</item>
-        <item name="iconSize">48dp</item>
+        <item name="iconSize">42dp</item>
         <item name="iconPadding">2dp</item>
     </style>
 
     <!-- previous / next file: the quietest -->
     <style name="TrackButton" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">76dp</item>
+        <item name="android:layout_height">68dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="cornerRadius">24dp</item>
         <item name="iconGravity">textStart</item>
         <item name="iconPadding">0dp</item>
-        <item name="iconSize">44dp</item>
+        <item name="iconSize">40dp</item>
         <item name="iconTint">?attr/colorOnSurface</item>
         <item name="strokeColor">?attr/colorOutlineVariant</item>
         <item name="strokeWidth">2dp</item>
