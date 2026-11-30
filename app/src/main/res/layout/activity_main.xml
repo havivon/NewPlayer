@@ -22,38 +22,32 @@
     android:paddingEnd="20dp"
     android:paddingBottom="12dp">
 
-    <!-- Header: app name and the file picker -->
-    <LinearLayout
+    <!-- Header: the app name on its own line, the file picker full width below it -->
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:text="@string/app_name"
+        android:textAppearance="?attr/textAppearanceHeadlineMedium"
+        android:textColor="?attr/colorPrimary"
+        android:textStyle="bold" />
 
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/app_name"
-            android:textAppearance="?attr/textAppearanceHeadlineMedium"
-            android:textColor="?attr/colorOnSurface"
-            android:textStyle="bold" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/open"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="wrap_content"
-            android:layout_height="64dp"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:paddingStart="20dp"
-            android:paddingEnd="24dp"
-            android:text="@string/open_files"
-            android:textSize="20sp"
-            app:cornerRadius="32dp"
-            app:icon="@drawable/media3_icon_playlist_add"
-            app:iconGravity="textStart"
-            app:iconSize="30dp" />
-    </LinearLayout>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/open"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="68dp"
+        android:layout_marginTop="12dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="@string/open_files"
+        android:textSize="22sp"
+        app:cornerRadius="34dp"
+        app:icon="@drawable/media3_icon_playlist_add"
+        app:iconGravity="textStart"
+        app:iconPadding="12dp"
+        app:iconSize="32dp" />
 
     <!-- Now playing -->
     <com.google.android.material.card.MaterialCardView

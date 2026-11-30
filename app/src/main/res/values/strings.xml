@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">נגן</string>
+    <string name="app_name" translatable="false">JustPlay</string>
     <string name="open_files">בחירת קבצים</string>
     <string name="no_file">לא נבחר קובץ</string>
     <string name="play">נגן</string>
