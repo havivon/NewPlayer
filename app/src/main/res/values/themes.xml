@@ -29,7 +29,7 @@
         <item name="android:textSize">28sp</item>
         <item name="android:textStyle">bold</item>
         <item name="cornerRadius">28dp</item>
-        <item name="iconGravity">top</item>
+        <item name="iconGravity">textTop</item>
         <item name="iconSize">56dp</item>
         <item name="iconPadding">4dp</item>
     </style>
