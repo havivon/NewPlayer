@@ -22,16 +22,16 @@
     <!-- 10 / 5 seconds back: big, but quieter than play -->
     <style name="BigButton" parent="Widget.Material3.Button.TonalButton">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">92dp</item>
+        <item name="android:layout_height">match_parent</item>
         <item name="android:layout_weight">1</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="android:textSize">22sp</item>
+        <item name="android:textSize">28sp</item>
         <item name="android:textStyle">bold</item>
         <item name="cornerRadius">28dp</item>
         <item name="iconGravity">top</item>
-        <item name="iconSize">42dp</item>
-        <item name="iconPadding">2dp</item>
+        <item name="iconSize">56dp</item>
+        <item name="iconPadding">4dp</item>
     </style>
 
     <!-- previous / next file: the quietest -->

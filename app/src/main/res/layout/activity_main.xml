@@ -2,6 +2,7 @@
 <!-- Everything fits one ordinary phone screen; scrolling is only a fallback for very short screens. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface"
@@ -22,22 +23,59 @@
     android:paddingEnd="16dp"
     android:paddingBottom="8dp">
 
-    <!-- Header: the app name on its own line, the file picker full width below it -->
-    <TextView
-        android:layout_width="match_parent"
+    <!-- Header: a play badge and the two-tone name "Just" + "Play", always left to right -->
+    <LinearLayout
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:text="@string/app_name"
-        android:textAppearance="?attr/textAppearanceHeadlineSmall"
-        android:textColor="?attr/colorPrimary"
-        android:textStyle="bold" />
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="6dp"
+        android:gravity="center_vertical"
+        android:importantForAccessibility="no"
+        android:layoutDirection="ltr"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="@drawable/logo_badge"
+            android:importantForAccessibility="no"
+            android:paddingStart="12dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="10dp"
+            android:src="@drawable/media3_icon_play"
+            app:tint="?attr/colorOnPrimary" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:fontFamily="sans-serif-black"
+            android:includeFontPadding="false"
+            android:letterSpacing="-0.02"
+            android:text="Just"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="42sp"
+            tools:ignore="HardcodedText" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-black"
+            android:includeFontPadding="false"
+            android:letterSpacing="-0.02"
+            android:text="Play"
+            android:textColor="?attr/colorPrimary"
+            android:textSize="42sp"
+            tools:ignore="HardcodedText" />
+    </LinearLayout>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/open"
         style="@style/Widget.Material3.Button.TonalButton"
         android:layout_width="match_parent"
         android:layout_height="60dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="14dp"
         android:insetTop="0dp"
         android:insetBottom="0dp"
         android:text="@string/open_files"
@@ -162,15 +200,14 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <Space
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:minHeight="12dp" />
-
+    <!-- The rewind row and play share whatever height is left, so on a tall screen they grow
+         and on a short one they shrink back to their minimum. -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_marginTop="14dp"
+        android:layout_weight="1"
+        android:minHeight="92dp"
         android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
@@ -193,8 +230,10 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/play_pause"
         android:layout_width="match_parent"
-        android:layout_height="124dp"
+        android:layout_height="0dp"
         android:layout_marginTop="12dp"
+        android:layout_weight="1.1"
+        android:minHeight="124dp"
         android:contentDescription="@string/play"
         android:insetTop="0dp"
         android:insetBottom="0dp"
@@ -202,7 +241,7 @@
         app:icon="@drawable/media3_icon_play"
         app:iconGravity="textStart"
         app:iconPadding="0dp"
-        app:iconSize="88dp" />
+        app:iconSize="104dp" />
 
     <LinearLayout
         android:layout_width="match_parent"
