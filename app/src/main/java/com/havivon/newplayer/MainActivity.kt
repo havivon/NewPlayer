@@ -1,6 +1,7 @@
 package com.havivon.newplayer
 
 import android.Manifest
+import android.app.KeyguardManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -160,7 +161,22 @@ class MainActivity : AppCompatActivity() {
         playFiles(listOf(uri))
     }
 
+    /** The file picker cannot open over the lock screen, so unlock first when needed. */
     private fun openPicker() {
+        val keyguard = getSystemService(KeyguardManager::class.java)
+        if (keyguard.isKeyguardLocked) {
+            keyguard.requestDismissKeyguard(
+                this,
+                object : KeyguardManager.KeyguardDismissCallback() {
+                    override fun onDismissSucceeded() = launchPicker()
+                },
+            )
+        } else {
+            launchPicker()
+        }
+    }
+
+    private fun launchPicker() {
         pickAudio.launch(
             arrayOf(
                 "audio/*",

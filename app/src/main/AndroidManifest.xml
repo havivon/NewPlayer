@@ -17,7 +17,10 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait"
+            android:showWhenLocked="true">
+            <!-- showWhenLocked: if the phone is locked while the player is open, waking it shows
+                 the player with its big buttons over the lock screen, no unlock needed. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
