@@ -6,6 +6,8 @@
     <string name="pause">עצור</string>
     <string name="rewind_10">10 שניות אחורה</string>
     <string name="rewind_5">5 שניות אחורה</string>
+    <string name="forward_10">10 שניות קדימה</string>
+    <string name="forward_5">5 שניות קדימה</string>
     <string name="rewind_10_short">10 שנ׳</string>
     <string name="rewind_5_short">5 שנ׳</string>
     <string name="previous">הקובץ הקודם</string>

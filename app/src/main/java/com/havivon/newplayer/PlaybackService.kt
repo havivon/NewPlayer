@@ -65,6 +65,11 @@ class PlaybackService : MediaSessionService() {
             .setSeekBackIncrementMs(10_000)
             .setSeekForwardIncrementMs(10_000)
             .build()
+        // Video files are played for their sound only: nothing is drawn, so skipping the video
+        // track saves battery and lets them keep playing in the background like any audio file.
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true)
+            .build()
         player.addListener(object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 saveState()
@@ -91,19 +96,27 @@ class PlaybackService : MediaSessionService() {
         restoreState(player)
     }
 
-    /** Rewind 10 replaces "previous" on the lock screen; rewind 5 goes next to it. */
+    /**
+     * On the lock screen 10 seconds back and forward replace "previous" and "next" beside play;
+     * the 5 second buttons follow them where the system shows extra buttons.
+     */
     private fun lockScreenButtons(): List<CommandButton> = listOf(
-        CommandButton.Builder(CommandButton.ICON_SKIP_BACK_10)
-            .setDisplayName(getString(R.string.rewind_10))
-            .setSessionCommand(REWIND_10)
-            .setSlots(CommandButton.SLOT_BACK, CommandButton.SLOT_OVERFLOW)
-            .build(),
-        CommandButton.Builder(CommandButton.ICON_SKIP_BACK_5)
-            .setDisplayName(getString(R.string.rewind_5))
-            .setSessionCommand(REWIND_5)
-            .setSlots(CommandButton.SLOT_OVERFLOW)
-            .build(),
+        lockScreenButton(CommandButton.ICON_SKIP_BACK_10, R.string.rewind_10, REWIND_10, CommandButton.SLOT_BACK),
+        lockScreenButton(CommandButton.ICON_SKIP_FORWARD_10, R.string.forward_10, FORWARD_10, CommandButton.SLOT_FORWARD),
+        lockScreenButton(CommandButton.ICON_SKIP_BACK_5, R.string.rewind_5, REWIND_5),
+        lockScreenButton(CommandButton.ICON_SKIP_FORWARD_5, R.string.forward_5, FORWARD_5),
     )
+
+    private fun lockScreenButton(
+        icon: Int,
+        name: Int,
+        command: SessionCommand,
+        vararg slots: Int,
+    ): CommandButton = CommandButton.Builder(icon)
+        .setDisplayName(getString(name))
+        .setSessionCommand(command)
+        .setSlots(*slots, CommandButton.SLOT_OVERFLOW)
+        .build()
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? =
         mediaSession
@@ -148,6 +161,8 @@ class PlaybackService : MediaSessionService() {
             val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon()
                 .add(REWIND_10)
                 .add(REWIND_5)
+                .add(FORWARD_10)
+                .add(FORWARD_5)
                 .build()
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                 .setAvailableSessionCommands(commands)
@@ -163,6 +178,8 @@ class PlaybackService : MediaSessionService() {
             when (customCommand.customAction) {
                 REWIND_10.customAction -> session.player.seekByMs(-10_000)
                 REWIND_5.customAction -> session.player.seekByMs(-5_000)
+                FORWARD_10.customAction -> session.player.seekByMs(10_000)
+                FORWARD_5.customAction -> session.player.seekByMs(5_000)
                 else -> return super.onCustomCommand(session, controller, customCommand, args)
             }
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
@@ -202,6 +219,8 @@ class PlaybackService : MediaSessionService() {
         private const val SAVE_INTERVAL_MS = 5_000L
         val REWIND_10 = SessionCommand("com.havivon.newplayer.REWIND_10", Bundle.EMPTY)
         val REWIND_5 = SessionCommand("com.havivon.newplayer.REWIND_5", Bundle.EMPTY)
+        val FORWARD_10 = SessionCommand("com.havivon.newplayer.FORWARD_10", Bundle.EMPTY)
+        val FORWARD_5 = SessionCommand("com.havivon.newplayer.FORWARD_5", Bundle.EMPTY)
     }
 }
 

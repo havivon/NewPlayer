@@ -101,6 +101,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.open).setOnClickListener { openPicker() }
         findViewById<View>(R.id.rewind_10).setOnClickListener { controller?.seekByMs(-10_000) }
         findViewById<View>(R.id.rewind_5).setOnClickListener { controller?.seekByMs(-5_000) }
+        findViewById<View>(R.id.forward_10).setOnClickListener { controller?.seekByMs(10_000) }
+        findViewById<View>(R.id.forward_5).setOnClickListener { controller?.seekByMs(5_000) }
         playPause.setOnClickListener { togglePlayPause() }
         previous.setOnClickListener { controller?.seekToPreviousMediaItem() }
         next.setOnClickListener { controller?.seekToNextMediaItem() }
@@ -150,7 +152,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openPicker() {
-        pickAudio.launch(arrayOf("audio/*", "application/ogg", "application/x-flac", "video/mp4"))
+        pickAudio.launch(
+            arrayOf(
+                "audio/*",
+                "video/*",
+                "application/ogg",
+                "application/x-flac",
+                "application/x-matroska",
+            ),
+        )
     }
 
     private fun playFiles(uris: List<Uri>) {

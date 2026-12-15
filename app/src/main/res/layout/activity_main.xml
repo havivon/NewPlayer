@@ -200,14 +200,15 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- The rewind row and play share whatever height is left, so on a tall screen they grow
-         and on a short one they shrink back to their minimum. -->
+    <!-- The back row, play and the forward row share whatever height is left, so on a tall
+         screen they grow and on a short one they shrink back to their minimum. In each row the
+         10 second button sits on the outside and the 5 second one on the inside. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="12dp"
         android:layout_weight="1"
-        android:minHeight="92dp"
+        android:minHeight="80dp"
         android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
@@ -233,7 +234,7 @@
         android:layout_height="0dp"
         android:layout_marginTop="12dp"
         android:layout_weight="1.1"
-        android:minHeight="124dp"
+        android:minHeight="104dp"
         android:contentDescription="@string/play"
         android:insetTop="0dp"
         android:insetBottom="0dp"
@@ -241,7 +242,32 @@
         app:icon="@drawable/media3_icon_play"
         app:iconGravity="textStart"
         app:iconPadding="0dp"
-        app:iconSize="104dp" />
+        app:iconSize="96dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1"
+        android:minHeight="80dp"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/forward_10"
+            style="@style/BigButton"
+            android:layout_marginEnd="6dp"
+            android:contentDescription="@string/forward_10"
+            android:text="@string/rewind_10_short"
+            app:icon="@drawable/media3_icon_skip_forward_10" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/forward_5"
+            style="@style/BigButton"
+            android:layout_marginStart="6dp"
+            android:contentDescription="@string/forward_5"
+            android:text="@string/rewind_5_short"
+            app:icon="@drawable/media3_icon_skip_forward_5" />
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
