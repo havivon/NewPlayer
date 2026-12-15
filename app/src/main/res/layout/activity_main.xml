@@ -23,8 +23,10 @@
     android:paddingEnd="16dp"
     android:paddingBottom="8dp">
 
-    <!-- Header: a play badge and the two-tone name "Just" + "Play", always left to right -->
+    <!-- Header: a play badge and the two-tone name "Just" + "Play", always left to right.
+         Hidden while a video is shown, to give the picture its room. -->
     <LinearLayout
+        android:id="@+id/header"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
@@ -198,6 +200,29 @@
                     android:textDirection="ltr" />
             </LinearLayout>
         </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- The picture of a video file; hidden for audio. A tap on it pauses, like any empty area. -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/video_card"
+        style="@style/Widget.Material3.CardView.Filled"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="3"
+        android:minHeight="120dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="@android:color/black"
+        app:cardCornerRadius="24dp">
+
+        <androidx.media3.ui.PlayerView
+            android:id="@+id/video"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:resize_mode="fit"
+            app:shutter_background_color="@android:color/black"
+            app:surface_type="texture_view"
+            app:use_controller="false" />
     </com.google.android.material.card.MaterialCardView>
 
     <!-- The back row, play and the forward row share whatever height is left, so on a tall

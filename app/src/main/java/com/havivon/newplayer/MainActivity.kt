@@ -21,6 +21,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import androidx.media3.ui.PlayerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.common.util.concurrent.ListenableFuture
@@ -46,6 +47,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var playPause: MaterialButton
     private lateinit var previous: MaterialButton
     private lateinit var next: MaterialButton
+    private lateinit var header: View
+    private lateinit var videoCard: View
+    private lateinit var video: PlayerView
 
     private val handler = Handler(Looper.getMainLooper())
     private val clock = object : Runnable {
@@ -88,6 +92,9 @@ class MainActivity : AppCompatActivity() {
         playPause = findViewById(R.id.play_pause)
         previous = findViewById(R.id.previous)
         next = findViewById(R.id.next)
+        header = findViewById(R.id.header)
+        videoCard = findViewById(R.id.video_card)
+        video = findViewById(R.id.video)
 
         // A single tap anywhere that is not a button pauses playback.
         findViewById<View>(R.id.root).setOnClickListener { view ->
@@ -123,6 +130,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         handler.removeCallbacks(clock)
+        video.player = null
         controllerFuture?.let(MediaController::releaseFuture)
         controllerFuture = null
         super.onStop()
@@ -137,6 +145,7 @@ class MainActivity : AppCompatActivity() {
     private fun onControllerReady() {
         val c = controller ?: return
         c.addListener(playerListener)
+        video.player = c
         pendingUris?.let {
             pendingUris = null
             playFiles(it)
@@ -228,6 +237,12 @@ class MainActivity : AppCompatActivity() {
             playPause.setIconResource(androidx.media3.session.R.drawable.media3_icon_play)
             playPause.contentDescription = getString(R.string.play)
         }
+
+        // Show the picture for video files; audio keeps the full layout with the header.
+        val hasVideo = hasMedia && c!!.currentTracks.containsType(C.TRACK_TYPE_VIDEO)
+        videoCard.visibility = if (hasVideo) View.VISIBLE else View.GONE
+        header.visibility = if (hasVideo) View.GONE else View.VISIBLE
+        video.keepScreenOn = hasVideo && c!!.isPlaying
 
         val count = c?.mediaItemCount ?: 0
         trackNumber.text = when {

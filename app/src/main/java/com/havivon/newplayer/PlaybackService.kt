@@ -31,6 +31,9 @@ import com.google.common.util.concurrent.ListenableFuture
 class PlaybackService : MediaSessionService() {
 
     private var mediaSession: MediaSession? = null
+
+    /** How many of the app's own screens are connected; video is shown only while one is. */
+    private var openScreens = 0
     private lateinit var store: PlaybackStore
     private val handler = Handler(Looper.getMainLooper())
 
@@ -65,8 +68,8 @@ class PlaybackService : MediaSessionService() {
             .setSeekBackIncrementMs(10_000)
             .setSeekForwardIncrementMs(10_000)
             .build()
-        // Video files are played for their sound only: nothing is drawn, so skipping the video
-        // track saves battery and lets them keep playing in the background like any audio file.
+        // Video is decoded only while the app's screen is open (see updateVideoTrack); until then
+        // a video file plays its sound alone, like any audio file.
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true)
             .build()
@@ -137,6 +140,24 @@ class PlaybackService : MediaSessionService() {
         super.onDestroy()
     }
 
+    /**
+     * Turns the video track on while the app is on screen and off when it goes to the background
+     * or the screen is turned off, so a video keeps playing as sound only without wasting battery.
+     */
+    private fun updateVideoTrack() {
+        val player = mediaSession?.player ?: return
+        val disable = openScreens == 0
+        val params = player.trackSelectionParameters
+        if (params.disabledTrackTypes.contains(C.TRACK_TYPE_VIDEO) == disable) return
+        player.trackSelectionParameters = params.buildUpon()
+            .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, disable)
+            .build()
+    }
+
+    /** The app's own player screen, as opposed to the notification or other apps and devices. */
+    private fun isAppScreen(session: MediaSession, controller: MediaSession.ControllerInfo) =
+        controller.packageName == packageName && !session.isMediaNotificationController(controller)
+
     private fun restoreState(player: Player) {
         val state = store.load() ?: return
         player.setMediaItems(state.uris.map { audioItem(this, it) }, state.index, state.positionMs)
@@ -167,6 +188,20 @@ class PlaybackService : MediaSessionService() {
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                 .setAvailableSessionCommands(commands)
                 .build()
+        }
+
+        override fun onPostConnect(session: MediaSession, controller: MediaSession.ControllerInfo) {
+            if (isAppScreen(session, controller)) {
+                openScreens++
+                updateVideoTrack()
+            }
+        }
+
+        override fun onDisconnected(session: MediaSession, controller: MediaSession.ControllerInfo) {
+            if (isAppScreen(session, controller)) {
+                openScreens = (openScreens - 1).coerceAtLeast(0)
+                updateVideoTrack()
+            }
         }
 
         override fun onCustomCommand(
