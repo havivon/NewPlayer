@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Everything fits one ordinary phone screen; scrolling is only a fallback for very short screens. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Everything fits one ordinary phone screen; scrolling is only a fallback for very short screens.
+     The full-screen video sits on top of it all and is shown only after a double tap. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
+    android:background="?attr/colorSurface">
+
+<ScrollView
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
     android:fillViewport="true"
     android:fitsSystemWindows="true"
     android:overScrollMode="never">
@@ -30,34 +36,34 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="2dp"
         android:gravity="center_vertical"
         android:importantForAccessibility="no"
         android:layoutDirection="ltr"
         android:orientation="horizontal">
 
         <ImageView
-            android:layout_width="52dp"
-            android:layout_height="52dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="@drawable/logo_badge"
             android:importantForAccessibility="no"
-            android:paddingStart="12dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="10dp"
+            android:paddingStart="10dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="8dp"
             android:src="@drawable/media3_icon_play"
             app:tint="?attr/colorOnPrimary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="10dp"
             android:fontFamily="sans-serif-black"
             android:includeFontPadding="false"
             android:letterSpacing="-0.02"
             android:text="Just"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="42sp"
+            android:textSize="34sp"
             tools:ignore="HardcodedText" />
 
         <TextView
@@ -68,7 +74,7 @@
             android:letterSpacing="-0.02"
             android:text="Play"
             android:textColor="?attr/colorPrimary"
-            android:textSize="42sp"
+            android:textSize="34sp"
             tools:ignore="HardcodedText" />
     </LinearLayout>
 
@@ -76,35 +82,35 @@
         android:id="@+id/open"
         style="@style/Widget.Material3.Button.TonalButton"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:layout_marginTop="14dp"
+        android:layout_height="44dp"
+        android:layout_marginTop="8dp"
         android:insetTop="0dp"
         android:insetBottom="0dp"
         android:text="@string/open_files"
-        android:textSize="21sp"
-        app:cornerRadius="30dp"
+        android:textSize="17sp"
+        app:cornerRadius="22dp"
         app:icon="@drawable/media3_icon_playlist_add"
         app:iconGravity="textStart"
-        app:iconPadding="12dp"
-        app:iconSize="30dp" />
+        app:iconPadding="8dp"
+        app:iconSize="22dp" />
 
-    <!-- Now playing: compact, icon beside the text, the bar below -->
+    <!-- Now playing: icon beside the text, then time | bar | length on one line -->
     <com.google.android.material.card.MaterialCardView
         style="@style/Widget.Material3.CardView.Filled"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="8dp"
         app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-        app:cardCornerRadius="24dp">
+        app:cardCornerRadius="20dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="16dp"
-            android:paddingTop="14dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="12dp">
+            android:paddingStart="12dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="8dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -114,106 +120,113 @@
 
                 <ImageView
                     android:id="@+id/art"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:background="@drawable/art_circle"
                     android:importantForAccessibility="no"
-                    android:padding="12dp"
+                    android:padding="9dp"
                     android:src="@drawable/ic_music_note"
                     app:tint="?attr/colorOnPrimaryContainer" />
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
+                    android:layout_marginStart="10dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/status"
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textAppearance="?attr/textAppearanceLabelLarge"
-                        android:textColor="?attr/colorPrimary"
-                        android:textStyle="bold" />
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/status"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:textAppearance="?attr/textAppearanceLabelMedium"
+                            android:textColor="?attr/colorPrimary"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/track_number"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="?attr/textAppearanceLabelMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/title"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
-                        android:maxLines="2"
-                        android:textAppearance="?attr/textAppearanceTitleLarge"
+                        android:maxLines="1"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
                         android:textColor="?attr/colorOnSurface"
                         android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/track_number"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
             </LinearLayout>
 
             <!-- Time runs left to right, as on any player, also in Hebrew -->
-            <com.google.android.material.progressindicator.LinearProgressIndicator
-                android:id="@+id/progress"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:layoutDirection="ltr"
-                android:max="1000"
-                app:indicatorColor="?attr/colorPrimary"
-                app:trackColor="@color/track"
-                app:trackCornerRadius="4dp"
-                app:trackThickness="8dp" />
-
             <LinearLayout
                 android:id="@+id/times"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical"
                 android:layoutDirection="ltr"
                 android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/elapsed"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:fontFeatureSettings="tnum"
-                    android:gravity="start"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
                     android:textColor="?attr/colorOnSurface"
                     android:textDirection="ltr" />
 
-                <TextView
-                    android:id="@+id/total"
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/progress"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="10dp"
                     android:layout_weight="1"
+                    android:layoutDirection="ltr"
+                    android:max="1000"
+                    app:indicatorColor="?attr/colorPrimary"
+                    app:trackColor="@color/track"
+                    app:trackCornerRadius="3dp"
+                    app:trackThickness="6dp" />
+
+                <TextView
+                    android:id="@+id/total"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:fontFeatureSettings="tnum"
-                    android:gravity="end"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:textDirection="ltr" />
             </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- The picture of a video file; hidden for audio. A tap on it pauses, like any empty area. -->
+    <!-- The picture of a video file; hidden for audio.
+         One tap plays or pauses, a double tap opens it full screen. -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/video_card"
         style="@style/Widget.Material3.CardView.Filled"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="8dp"
         android:layout_weight="3"
         android:minHeight="120dp"
         android:visibility="gone"
         app:cardBackgroundColor="@android:color/black"
-        app:cardCornerRadius="24dp">
+        app:cardCornerRadius="20dp">
 
         <androidx.media3.ui.PlayerView
             android:id="@+id/video"
@@ -231,9 +244,9 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="8dp"
         android:layout_weight="1"
-        android:minHeight="80dp"
+        android:minHeight="72dp"
         android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
@@ -241,7 +254,6 @@
             style="@style/BigButton"
             android:layout_marginEnd="6dp"
             android:contentDescription="@string/rewind_10"
-            android:text="@string/rewind_10_short"
             app:icon="@drawable/media3_icon_skip_back_10" />
 
         <com.google.android.material.button.MaterialButton
@@ -249,7 +261,6 @@
             style="@style/BigButton"
             android:layout_marginStart="6dp"
             android:contentDescription="@string/rewind_5"
-            android:text="@string/rewind_5_short"
             app:icon="@drawable/media3_icon_skip_back_5" />
     </LinearLayout>
 
@@ -257,9 +268,9 @@
         android:id="@+id/play_pause"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="8dp"
         android:layout_weight="1.1"
-        android:minHeight="104dp"
+        android:minHeight="88dp"
         android:contentDescription="@string/play"
         android:insetTop="0dp"
         android:insetBottom="0dp"
@@ -267,14 +278,14 @@
         app:icon="@drawable/media3_icon_play"
         app:iconGravity="textStart"
         app:iconPadding="0dp"
-        app:iconSize="96dp" />
+        app:iconSize="80dp" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="8dp"
         android:layout_weight="1"
-        android:minHeight="80dp"
+        android:minHeight="72dp"
         android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
@@ -282,7 +293,6 @@
             style="@style/BigButton"
             android:layout_marginEnd="6dp"
             android:contentDescription="@string/forward_10"
-            android:text="@string/rewind_10_short"
             app:icon="@drawable/media3_icon_skip_forward_10" />
 
         <com.google.android.material.button.MaterialButton
@@ -290,14 +300,13 @@
             style="@style/BigButton"
             android:layout_marginStart="6dp"
             android:contentDescription="@string/forward_5"
-            android:text="@string/rewind_5_short"
             app:icon="@drawable/media3_icon_skip_forward_5" />
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="8dp"
         android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
@@ -318,10 +327,23 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="4dp"
         android:gravity="center"
         android:text="@string/credit"
         android:textAppearance="?attr/textAppearanceLabelSmall"
         android:textColor="?attr/colorOnSurfaceVariant" />
 </LinearLayout>
 </ScrollView>
+
+    <!-- Full screen video: one tap plays or pauses, a double tap or Back returns. -->
+    <androidx.media3.ui.PlayerView
+        android:id="@+id/fullscreen_video"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/black"
+        android:visibility="gone"
+        app:resize_mode="fit"
+        app:shutter_background_color="@android:color/black"
+        app:surface_type="surface_view"
+        app:use_controller="false" />
+</FrameLayout>

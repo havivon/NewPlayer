@@ -4,19 +4,27 @@ import android.Manifest
 import android.app.KeyguardManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.GestureDetector
 import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
 import android.view.View
+import android.view.WindowManager
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -51,6 +59,18 @@ class MainActivity : AppCompatActivity() {
     private lateinit var header: View
     private lateinit var videoCard: View
     private lateinit var video: PlayerView
+    private lateinit var mainView: View
+    private lateinit var fullscreenVideo: PlayerView
+
+    private var isFullscreen = false
+
+    /** The video view showing the picture right now: the small one or the full screen one. */
+    private val activeVideo: PlayerView
+        get() = if (isFullscreen) fullscreenVideo else video
+
+    private val exitFullscreenOnBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = exitFullscreen()
+    }
 
     private val handler = Handler(Looper.getMainLooper())
     private val clock = object : Runnable {
@@ -96,6 +116,8 @@ class MainActivity : AppCompatActivity() {
         header = findViewById(R.id.header)
         videoCard = findViewById(R.id.video_card)
         video = findViewById(R.id.video)
+        mainView = findViewById(R.id.main)
+        fullscreenVideo = findViewById(R.id.fullscreen_video)
 
         // A single tap anywhere that is not a button pauses playback.
         findViewById<View>(R.id.root).setOnClickListener { view ->
@@ -112,6 +134,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.forward_10).setOnClickListener { controller?.seekByMs(10_000) }
         findViewById<View>(R.id.forward_5).setOnClickListener { controller?.seekByMs(5_000) }
         playPause.setOnClickListener { togglePlayPause() }
+        setUpVideoGestures(video)
+        setUpVideoGestures(fullscreenVideo)
+        onBackPressedDispatcher.addCallback(this, exitFullscreenOnBack)
         previous.setOnClickListener { controller?.seekToPreviousMediaItem() }
         next.setOnClickListener { controller?.seekToNextMediaItem() }
 
@@ -132,6 +157,7 @@ class MainActivity : AppCompatActivity() {
     override fun onStop() {
         handler.removeCallbacks(clock)
         video.player = null
+        fullscreenVideo.player = null
         controllerFuture?.let(MediaController::releaseFuture)
         controllerFuture = null
         super.onStop()
@@ -146,12 +172,79 @@ class MainActivity : AppCompatActivity() {
     private fun onControllerReady() {
         val c = controller ?: return
         c.addListener(playerListener)
-        video.player = c
+        activeVideo.player = c
+        if (isFullscreen) setSystemBarsHidden(true)
         pendingUris?.let {
             pendingUris = null
             playFiles(it)
         }
         updateUi()
+    }
+
+    /** On the video: one tap plays or pauses, a double tap switches full screen on or off. */
+    private fun setUpVideoGestures(view: PlayerView) {
+        val gestures = GestureDetector(
+            this,
+            object : GestureDetector.SimpleOnGestureListener() {
+                override fun onDown(e: MotionEvent) = true
+
+                override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                    view.performClick()
+                    return true
+                }
+
+                override fun onDoubleTap(e: MotionEvent): Boolean {
+                    if (isFullscreen) exitFullscreen() else enterFullscreen()
+                    return true
+                }
+            },
+        )
+        view.setOnClickListener { togglePlayPause() } // also reached by accessibility services
+        view.setOnTouchListener { _, event -> gestures.onTouchEvent(event) }
+    }
+
+    /** Fills the screen with the video: sideways for a wide video, upright for a tall one. */
+    private fun enterFullscreen() {
+        val c = controller ?: return
+        if (isFullscreen) return
+        video.player = null
+        isFullscreen = true
+        fullscreenVideo.visibility = View.VISIBLE
+        mainView.visibility = View.GONE
+        fullscreenVideo.player = c
+
+        val size = c.videoSize
+        val tall = size.width > 0 && size.height > size.width * size.pixelWidthHeightRatio
+        requestedOrientation = if (tall) {
+            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        }
+        setSystemBarsHidden(true)
+        exitFullscreenOnBack.isEnabled = true
+    }
+
+    private fun exitFullscreen() {
+        if (!isFullscreen) return
+        fullscreenVideo.player = null
+        isFullscreen = false
+        fullscreenVideo.visibility = View.GONE
+        mainView.visibility = View.VISIBLE
+        video.player = controller
+
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        setSystemBarsHidden(false)
+        exitFullscreenOnBack.isEnabled = false
+    }
+
+    private fun setSystemBarsHidden(hidden: Boolean) {
+        val bars = WindowCompat.getInsetsController(window, window.decorView)
+        if (hidden) {
+            bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            bars.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            bars.show(WindowInsetsCompat.Type.systemBars())
+        }
     }
 
     /** Handles "Open with" from a file manager or another app. */
@@ -258,7 +351,12 @@ class MainActivity : AppCompatActivity() {
         val hasVideo = hasMedia && c!!.currentTracks.containsType(C.TRACK_TYPE_VIDEO)
         videoCard.visibility = if (hasVideo) View.VISIBLE else View.GONE
         header.visibility = if (hasVideo) View.GONE else View.VISIBLE
-        video.keepScreenOn = hasVideo && c!!.isPlaying
+        if (!hasVideo) exitFullscreen()
+        if (hasVideo && c!!.isPlaying) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
 
         val count = c?.mediaItemCount ?: 0
         trackNumber.text = when {

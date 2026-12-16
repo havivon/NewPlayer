@@ -8,8 +8,6 @@
     <string name="rewind_5">5 שניות אחורה</string>
     <string name="forward_10">10 שניות קדימה</string>
     <string name="forward_5">5 שניות קדימה</string>
-    <string name="rewind_10_short">10 שנ׳</string>
-    <string name="rewind_5_short">5 שנ׳</string>
     <string name="previous">הקובץ הקודם</string>
     <string name="next">הקובץ הבא</string>
     <string name="track_of">קובץ %1$d מתוך %2$d</string>
