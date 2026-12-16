@@ -33,6 +33,7 @@ jobs:
         with:
           name: NewPlayer-apk
           path: NewPlayer.apk
+          retention-days: 3
 
       # A download link that can be opened directly on the phone.
       - name: Publish to the "latest" release
