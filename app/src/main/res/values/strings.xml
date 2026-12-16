@@ -8,6 +8,7 @@
     <string name="rewind_5">5 שניות אחורה</string>
     <string name="forward_10">10 שניות קדימה</string>
     <string name="forward_5">5 שניות קדימה</string>
+    <string name="exit_fullscreen">יציאה ממסך מלא</string>
     <string name="previous">הקובץ הקודם</string>
     <string name="next">הקובץ הבא</string>
     <string name="track_of">קובץ %1$d מתוך %2$d</string>

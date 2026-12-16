@@ -47,4 +47,22 @@
         <item name="strokeColor">?attr/colorOutlineVariant</item>
         <item name="strokeWidth">2dp</item>
     </style>
+
+    <!-- Round see-through buttons on top of the full screen video -->
+    <style name="OverlayButton" parent="Widget.Material3.Button.TextButton">
+        <item name="android:layout_width">56dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="cornerRadius">28dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconSize">40dp</item>
+        <item name="iconTint">@android:color/white</item>
+        <item name="rippleColor">#40FFFFFF</item>
+    </style>
 </resources>

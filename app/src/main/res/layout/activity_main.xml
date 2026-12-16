@@ -335,15 +335,164 @@
 </LinearLayout>
 </ScrollView>
 
-    <!-- Full screen video: one tap plays or pauses, a double tap or Back returns. -->
-    <androidx.media3.ui.PlayerView
-        android:id="@+id/fullscreen_video"
+    <!-- Full screen video. A tap shows or hides the controls, which also fade out by themselves
+         after 3 seconds without a touch while playing; a double tap or Back returns. -->
+    <FrameLayout
+        android:id="@+id/fullscreen"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@android:color/black"
-        android:visibility="gone"
-        app:resize_mode="fit"
-        app:shutter_background_color="@android:color/black"
-        app:surface_type="surface_view"
-        app:use_controller="false" />
+        android:visibility="gone">
+
+        <androidx.media3.ui.PlayerView
+            android:id="@+id/fullscreen_video"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:resize_mode="fit"
+            app:shutter_background_color="@android:color/black"
+            app:surface_type="surface_view"
+            app:use_controller="false" />
+
+        <!-- Not clickable itself, so taps between the buttons reach the video below. -->
+        <FrameLayout
+            android:id="@+id/fullscreen_controls"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <!-- Top: file name and the button back to the normal screen -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top"
+                android:background="@drawable/scrim_top"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="28dp">
+
+                <TextView
+                    android:id="@+id/fullscreen_title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:textColor="@android:color/white"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/fullscreen_exit"
+                    style="@style/OverlayButton"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:contentDescription="@string/exit_fullscreen"
+                    app:icon="@drawable/exo_ic_fullscreen_exit"
+                    app:iconSize="32dp" />
+            </LinearLayout>
+
+            <!-- Bottom: time | bar | length, then 10 back, 5 back, play, 5 forward, 10 forward -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:background="@drawable/scrim_bottom"
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingTop="32dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:layoutDirection="ltr"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/fullscreen_elapsed"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFeatureSettings="tnum"
+                        android:textAppearance="?attr/textAppearanceLabelLarge"
+                        android:textColor="@android:color/white"
+                        android:textDirection="ltr" />
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/fullscreen_progress"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
+                        android:layoutDirection="ltr"
+                        android:max="1000"
+                        app:indicatorColor="@android:color/white"
+                        app:trackColor="#59FFFFFF"
+                        app:trackCornerRadius="3dp"
+                        app:trackThickness="6dp" />
+
+                    <TextView
+                        android:id="@+id/fullscreen_total"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFeatureSettings="tnum"
+                        android:textAppearance="?attr/textAppearanceLabelLarge"
+                        android:textColor="#CCFFFFFF"
+                        android:textDirection="ltr" />
+                </LinearLayout>
+
+                <!-- Left to right like the time line: back on the left, forward on the right -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:layoutDirection="ltr"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/fullscreen_rewind_10"
+                        style="@style/OverlayButton"
+                        android:contentDescription="@string/rewind_10"
+                        app:icon="@drawable/media3_icon_skip_back_10" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/fullscreen_rewind_5"
+                        style="@style/OverlayButton"
+                        android:contentDescription="@string/rewind_5"
+                        app:icon="@drawable/media3_icon_skip_back_5" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/fullscreen_play_pause"
+                        style="@style/OverlayButton"
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="12dp"
+                        android:contentDescription="@string/play"
+                        app:backgroundTint="#33FFFFFF"
+                        app:cornerRadius="40dp"
+                        app:icon="@drawable/media3_icon_play"
+                        app:iconSize="56dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/fullscreen_forward_5"
+                        style="@style/OverlayButton"
+                        android:contentDescription="@string/forward_5"
+                        app:icon="@drawable/media3_icon_skip_forward_5" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/fullscreen_forward_10"
+                        style="@style/OverlayButton"
+                        android:contentDescription="@string/forward_10"
+                        app:icon="@drawable/media3_icon_skip_forward_10" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+    </FrameLayout>
 </FrameLayout>

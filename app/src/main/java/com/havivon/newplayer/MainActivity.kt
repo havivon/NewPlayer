@@ -22,6 +22,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -60,9 +61,18 @@ class MainActivity : AppCompatActivity() {
     private lateinit var videoCard: View
     private lateinit var video: PlayerView
     private lateinit var mainView: View
+    private lateinit var fullscreen: View
     private lateinit var fullscreenVideo: PlayerView
+    private lateinit var fullscreenControls: View
+    private lateinit var fullscreenTitle: TextView
+    private lateinit var fullscreenElapsed: TextView
+    private lateinit var fullscreenTotal: TextView
+    private lateinit var fullscreenProgress: LinearProgressIndicator
+    private lateinit var fullscreenPlayPause: MaterialButton
 
     private var isFullscreen = false
+    private var controlsShown = false
+    private val hideControlsLater = Runnable { hideControls() }
 
     /** The video view showing the picture right now: the small one or the full screen one. */
     private val activeVideo: PlayerView
@@ -94,6 +104,13 @@ class MainActivity : AppCompatActivity() {
     private val playerListener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) = updateUi()
 
+        // Full screen: the controls come back on pause and stay; on play they fade after 3 s.
+        // Follows play/pause only, so a short buffering pause does not pop the controls up.
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            if (!isFullscreen) return
+            if (playWhenReady) scheduleHideControls() else showControls()
+        }
+
         override fun onPlayerError(error: PlaybackException) {
             Toast.makeText(this@MainActivity, R.string.cannot_play, Toast.LENGTH_LONG).show()
         }
@@ -117,7 +134,14 @@ class MainActivity : AppCompatActivity() {
         videoCard = findViewById(R.id.video_card)
         video = findViewById(R.id.video)
         mainView = findViewById(R.id.main)
+        fullscreen = findViewById(R.id.fullscreen)
         fullscreenVideo = findViewById(R.id.fullscreen_video)
+        fullscreenControls = findViewById(R.id.fullscreen_controls)
+        fullscreenTitle = findViewById(R.id.fullscreen_title)
+        fullscreenElapsed = findViewById(R.id.fullscreen_elapsed)
+        fullscreenTotal = findViewById(R.id.fullscreen_total)
+        fullscreenProgress = findViewById(R.id.fullscreen_progress)
+        fullscreenPlayPause = findViewById(R.id.fullscreen_play_pause)
 
         // A single tap anywhere that is not a button pauses playback.
         findViewById<View>(R.id.root).setOnClickListener { view ->
@@ -137,6 +161,18 @@ class MainActivity : AppCompatActivity() {
         setUpVideoGestures(video)
         setUpVideoGestures(fullscreenVideo)
         onBackPressedDispatcher.addCallback(this, exitFullscreenOnBack)
+        findViewById<View>(R.id.fullscreen_exit).setOnClickListener { exitFullscreen() }
+        findViewById<View>(R.id.fullscreen_rewind_10).setOnClickListener { controller?.seekByMs(-10_000) }
+        findViewById<View>(R.id.fullscreen_rewind_5).setOnClickListener { controller?.seekByMs(-5_000) }
+        findViewById<View>(R.id.fullscreen_forward_5).setOnClickListener { controller?.seekByMs(5_000) }
+        findViewById<View>(R.id.fullscreen_forward_10).setOnClickListener { controller?.seekByMs(10_000) }
+        fullscreenPlayPause.setOnClickListener { togglePlayPause() }
+        // Keep the controls clear of a camera cutout when the phone is sideways.
+        ViewCompat.setOnApplyWindowInsetsListener(fullscreenControls) { v, insets ->
+            val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
+            v.setPadding(cutout.left, cutout.top, cutout.right, cutout.bottom)
+            insets
+        }
         previous.setOnClickListener { controller?.seekToPreviousMediaItem() }
         next.setOnClickListener { controller?.seekToNextMediaItem() }
 
@@ -156,6 +192,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         handler.removeCallbacks(clock)
+        handler.removeCallbacks(hideControlsLater)
         video.player = null
         fullscreenVideo.player = null
         controllerFuture?.let(MediaController::releaseFuture)
@@ -173,7 +210,10 @@ class MainActivity : AppCompatActivity() {
         val c = controller ?: return
         c.addListener(playerListener)
         activeVideo.player = c
-        if (isFullscreen) setSystemBarsHidden(true)
+        if (isFullscreen) {
+            setSystemBarsHidden(true)
+            showControls()
+        }
         pendingUris?.let {
             pendingUris = null
             playFiles(it)
@@ -181,7 +221,10 @@ class MainActivity : AppCompatActivity() {
         updateUi()
     }
 
-    /** On the video: one tap plays or pauses, a double tap switches full screen on or off. */
+    /**
+     * On the small video one tap plays or pauses; full screen it shows or hides the controls.
+     * A double tap switches full screen on or off.
+     */
     private fun setUpVideoGestures(view: PlayerView) {
         val gestures = GestureDetector(
             this,
@@ -189,7 +232,11 @@ class MainActivity : AppCompatActivity() {
                 override fun onDown(e: MotionEvent) = true
 
                 override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-                    view.performClick()
+                    when {
+                        !isFullscreen -> view.performClick()
+                        controlsShown -> hideControls()
+                        else -> showControls()
+                    }
                     return true
                 }
 
@@ -209,9 +256,11 @@ class MainActivity : AppCompatActivity() {
         if (isFullscreen) return
         video.player = null
         isFullscreen = true
-        fullscreenVideo.visibility = View.VISIBLE
+        fullscreen.visibility = View.VISIBLE
         mainView.visibility = View.GONE
         fullscreenVideo.player = c
+        updateUi()
+        showControls()
 
         val size = c.videoSize
         val tall = size.width > 0 && size.height > size.width * size.pixelWidthHeightRatio
@@ -228,13 +277,54 @@ class MainActivity : AppCompatActivity() {
         if (!isFullscreen) return
         fullscreenVideo.player = null
         isFullscreen = false
-        fullscreenVideo.visibility = View.GONE
+        handler.removeCallbacks(hideControlsLater)
+        fullscreen.visibility = View.GONE
         mainView.visibility = View.VISIBLE
         video.player = controller
 
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         setSystemBarsHidden(false)
         exitFullscreenOnBack.isEnabled = false
+    }
+
+    /** Fades the full screen controls in, and schedules them to fade out again. */
+    private fun showControls() {
+        controlsShown = true
+        fullscreenControls.animate().cancel()
+        if (fullscreenControls.visibility != View.VISIBLE) {
+            fullscreenControls.alpha = 0f
+            fullscreenControls.visibility = View.VISIBLE
+        }
+        fullscreenControls.animate().alpha(1f).setDuration(200).start()
+        scheduleHideControls()
+    }
+
+    /** A slow, gentle fade out. */
+    private fun hideControls() {
+        controlsShown = false
+        handler.removeCallbacks(hideControlsLater)
+        fullscreenControls.animate().cancel()
+        fullscreenControls.animate()
+            .alpha(0f)
+            .setDuration(600)
+            .withEndAction { if (!controlsShown) fullscreenControls.visibility = View.GONE }
+            .start()
+    }
+
+    /** Hides the controls after 3 seconds without a touch; while paused they stay. */
+    private fun scheduleHideControls() {
+        handler.removeCallbacks(hideControlsLater)
+        if (isFullscreen && controlsShown && controller?.playWhenReady == true) {
+            handler.postDelayed(hideControlsLater, CONTROLS_TIMEOUT_MS)
+        }
+    }
+
+    /** Any touch while the controls are showing restarts their 3 seconds. */
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (isFullscreen && controlsShown && ev.actionMasked == MotionEvent.ACTION_DOWN) {
+            scheduleHideControls()
+        }
+        return super.dispatchTouchEvent(ev)
     }
 
     private fun setSystemBarsHidden(hidden: Boolean) {
@@ -339,13 +429,18 @@ class MainActivity : AppCompatActivity() {
         progress.visibility = if (hasMedia) View.VISIBLE else View.GONE
         times.visibility = if (hasMedia) View.VISIBLE else View.GONE
 
-        if (c != null && showsPause(c)) {
-            playPause.setIconResource(androidx.media3.session.R.drawable.media3_icon_pause)
-            playPause.contentDescription = getString(R.string.pause)
-        } else {
-            playPause.setIconResource(androidx.media3.session.R.drawable.media3_icon_play)
-            playPause.contentDescription = getString(R.string.play)
+        val pausable = c != null && showsPause(c)
+        for (button in listOf(playPause, fullscreenPlayPause)) {
+            button.setIconResource(
+                if (pausable) {
+                    androidx.media3.session.R.drawable.media3_icon_pause
+                } else {
+                    androidx.media3.session.R.drawable.media3_icon_play
+                },
+            )
+            button.contentDescription = getString(if (pausable) R.string.pause else R.string.play)
         }
+        fullscreenTitle.text = title.text
 
         // Show the picture for video files; audio keeps the full layout with the header.
         val hasVideo = hasMedia && c!!.currentTracks.containsType(C.TRACK_TYPE_VIDEO)
@@ -372,22 +467,24 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateTime() {
         val c = controller
-        if (c == null || c.mediaItemCount == 0) {
-            elapsed.text = ""
-            total.text = ""
-            progress.progress = 0
-            return
+        var elapsedText = ""
+        var totalText = ""
+        var progressValue = 0
+        if (c != null && c.mediaItemCount > 0) {
+            val position = c.currentPosition.coerceAtLeast(0)
+            val duration = c.duration
+            elapsedText = formatTime(position)
+            if (duration != C.TIME_UNSET && duration > 0) {
+                totalText = formatTime(duration)
+                progressValue = (position * 1000 / duration).toInt().coerceIn(0, 1000)
+            }
         }
-        val position = c.currentPosition.coerceAtLeast(0)
-        val duration = c.duration
-        elapsed.text = formatTime(position)
-        if (duration == C.TIME_UNSET || duration <= 0) {
-            total.text = ""
-            progress.progress = 0
-        } else {
-            total.text = formatTime(duration)
-            progress.progress = (position * 1000 / duration).toInt().coerceIn(0, 1000)
-        }
+        elapsed.text = elapsedText
+        total.text = totalText
+        progress.progress = progressValue
+        fullscreenElapsed.text = elapsedText
+        fullscreenTotal.text = totalText
+        fullscreenProgress.progress = progressValue
     }
 
     private fun formatTime(ms: Long): String {
@@ -400,5 +497,9 @@ class MainActivity : AppCompatActivity() {
         } else {
             String.format(Locale.US, "%d:%02d", m, s)
         }
+    }
+
+    private companion object {
+        const val CONTROLS_TIMEOUT_MS = 3_000L
     }
 }
